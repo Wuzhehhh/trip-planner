@@ -1,0 +1,9 @@
+# 阶段 2 依赖：MCP 工具封装 + 配置读取 + HTTP 请求
+pydantic>=2.0
+mcp<2
+httpx>=0.27
+python-dotenv>=1.0
+
+# 阶段 4 需要（先列出来，届时再装）
+# fastapi
+# uvicorn
