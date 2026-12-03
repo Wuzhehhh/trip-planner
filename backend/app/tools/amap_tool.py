@@ -14,6 +14,9 @@ from app.tools.config import ToolConfig
 # 高德地点搜索接口的固定网址（这是个常量，不会变）
 AMAP_PLACE_URL = "https://restapi.amap.com/v3/place/text"
 
+# 高德天气查询接口的固定网址
+AMAP_WEATHER_URL = "https://restapi.amap.com/v3/weather/weatherInfo"
+
 
 def _poi_to_attraction(poi: dict) -> Attraction:
     """把高德返回的一个 POI 字典，转成我们的 Attraction 模型。
@@ -90,9 +93,57 @@ def search_attraction(keyword: str, city: str) -> List[Attraction]:
     return attractions
 
 
+def get_weather(city_code: str) -> List[WeatherInfo]:
+    """按城市编码查询天气，返回 WeatherInfo 列表。
+
+    参数：
+        city_code: 高德城市编码，如北京 = "110000"
+
+    返回：
+        一个列表，里面是天气信息（WeatherInfo 对象）。
+    """
+    # 第 1 步：发 HTTP 请求给高德天气接口。
+    resp = httpx.get(
+        AMAP_WEATHER_URL,
+        params={
+            "city": city_code,
+            "key": ToolConfig.amap_key(),
+        },
+        timeout=10.0,
+    )
+    resp.raise_for_status()
+
+    # 第 2 步：把返回的 JSON 转成字典，取出天气列表。
+    # 天气数据放在 "lives" 键下面（和地点搜索的 "pois" 不同）。
+    data = resp.json()
+    lives = data.get("lives", [])
+
+    # 第 3 步：遍历每个天气记录，转成 WeatherInfo 模型。
+    result = []
+    for live in lives:
+        info = WeatherInfo(
+            date=live.get("reporttime", ""),        # 日期：报告时间
+            temperature=int(live["temperature"]),   # 温度："8" 字符串 → 整数 8
+            weather=live.get("weather", ""),        # 天气状况："晴"
+            wind=f"{live.get('winddirection', '')}{live.get('windpower', '')}",  # 风向+风力拼一起
+            humidity=live.get("humidity", ""),      # 湿度："20"
+        )
+        result.append(info)   # 把转好的天气信息加进列表
+
+    return result
+
+
 if __name__ == "__main__":
     # 直接运行本文件时，执行下面这段（用于手动测试）。
-    # 查北京的故宫，打印结果。
+
+    # 测试 1：查景点
+    print("===== 景点搜索 =====")
     results = search_attraction("故宫", "北京")
     for attr in results:
         print(f"{attr.name} | {attr.address} | 经度{attr.location.longitude}, 纬度{attr.location.latitude}")
+
+    # 测试 2：查天气
+    print("\n===== 天气查询 =====")
+    weathers = get_weather("110000")   # 110000 是北京的城市编码
+    for w in weathers:
+        print(f"{w.date} | {w.weather} | {w.temperature}°C | {w.wind} | 湿度{w.humidity}%")
