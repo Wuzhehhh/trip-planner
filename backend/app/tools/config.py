@@ -26,9 +26,25 @@ class ToolConfig:
         return os.getenv("UNSPLASH_ACCESS_KEY", "")
 
     @staticmethod
+    def deepseek_api_key() -> str:
+        """DeepSeek API Key。"""
+        return os.getenv("DEEPSEEK_API_KEY", "")
+
+    @staticmethod
+    def deepseek_base_url() -> str:
+        """DeepSeek API 基础地址（兼容 OpenAI SDK）。"""
+        return os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com")
+
+    @staticmethod
+    def deepseek_model() -> str:
+        """DeepSeek 默认模型名。"""
+        return os.getenv("DEEPSEEK_MODEL", "deepseek-chat")
+
+    @staticmethod
     def check_keys() -> dict:
         """检查各 Key 是否已配置，返回状态字典（方便调试）。"""
         return {
             "amap": bool(ToolConfig.amap_key()),
             "unsplash": bool(ToolConfig.unsplash_access_key()),
+            "deepseek": bool(ToolConfig.deepseek_api_key()),
         }

@@ -57,7 +57,22 @@ trip-planner/
 
 ## 🚀 快速开始
 
-> 文档完善中，详见 backend / frontend 各自的说明。
+### 1. 启动后端（FastAPI · 8000 端口）
+```bash
+cd backend
+cp .env.example .env   # 填入高德 AMAP_KEY 与 DEEPSEEK_API_KEY
+pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8000
+```
+启动后可访问：`http://127.0.0.1:8000/docs`（Swagger 交互文档）与 `http://127.0.0.1:8000/health`（健康检查）。
+
+### 2. 启动前端（Vue3 + TypeScript · 5173 端口）
+```bash
+cd frontend
+npm install
+npm run dev
+```
+启动后浏览器打开：`http://localhost:5173`。
 
 ## 🎯 技术亮点
 
@@ -81,18 +96,25 @@ trip-planner/
   - 列表字段默认值要用 `default_factory=list` 而非 `default=[]`，避免实例间共享同一列表
   - `field_validator` 配合 `mode="before"` 实现脏数据清洗（如高德温度 `"16°C"` → `16`）
 
-### 阶段 2 · MCP 工具封装 ⏳
-- **目标**：将高德地图 / Unsplash 封装为 MCP 工具，让 Agent 能调用真实数据
-- **状态**：待开始（需先申请高德地图 Web 服务 Key、Unsplash Access Key）
+### 阶段 2 · MCP 工具封装 ✅
+- **产出**：`backend/app/tools/config.py`、`amap_tool.py`（高德真实景点/天气 API）、`mcp_server.py`（`FastMCP` 工具注册）
+- **要点**：配置与业务解耦（`.env` + `.env.example` + `ToolConfig`），真实地理坐标与天气清洗入模
 
-### 阶段 3 · 多 Agent 协作 ⬜
-- **目标**：规划 / 搜索 / 总结等多个专职 Agent 协作生成行程
+### 阶段 3 · 多 Agent 协作 ✅
+- **产出**：`backend/app/agents/llm_client.py`、`workers.py`（景点/天气/酒店三专员）、`planner.py`（总管编排者）
+- **要点**：
+  - OpenAI 兼容客户端 + JSON Mode 统一封装
+  - 三个无依赖 Worker 使用 `ThreadPoolExecutor` 并发调度降耗时
+  - WeatherAgent 采用「本地字典优先 + LLM 兜底」策略控成本
+  - 总管输出经 `TripPlan.model_validate_json()` 强校验，失败触发 Self-Correction 自动修正重试
 
-### 阶段 4 · FastAPI 后端 ⬜
-- **目标**：将 Agent 能力暴露为 HTTP API，承接前端请求
+### 阶段 4 · FastAPI 后端 ✅
+- **产出**：`backend/app/main.py`、`api/trip.py`、`services/trip_service.py`
+- **要点**：路由层（`api/`）- 服务层（`services/`）- Agent 层（`agents/`）三层解耦；配置 CORS 中间件；提供 `GET /health` 健康检查、`POST /api/trip/plan` 行程接口与 `/docs` 自动 Swagger 文档
 
-### 阶段 5 · Vue3 前端 ⬜
-- **目标**：行程展示、地图可视化、预算联动
+### 阶段 5 · Vue3 前端 ✅
+- **产出**：`frontend/src/types/trip.ts`、`services/tripApi.ts`、`App.vue`、`style.css`
+- **要点**：TypeScript 类型与后端 Pydantic 模型 100% 对齐；Apple 极简毛玻璃顶栏 + 便当盒 Bento Grid 展板；`/health` 实时状态灯；支持纯前端切换天数、移除景点/餐食实时重算预算、高德定位直达与导出 PDF
 
 ### 阶段 6 · 收尾 ⬜
 - **目标**：README 完善、部署上线、简历话术沉淀

@@ -1,0 +1,77 @@
+:root {
+  /* Apple.com 苹果官网风标准 Design Tokens */
+  --apple-bg-white: #ffffff;
+  --apple-bg-gray: #f5f5f7;
+  --apple-bg-glass-light: rgba(251, 251, 253, 0.82);
+  --apple-text-primary: #1d1d1f;
+  --apple-text-secondary: #6e6e73;
+  --apple-text-tertiary: #86868b;
+  --apple-border-light: rgba(0, 0, 0, 0.08);
+
+  /* 纯黑 Pro 聚光灯卡 */
+  --apple-bg-black: #000000;
+  --apple-bg-dark-card: #161617;
+  --apple-text-dark-primary: #f5f5f7;
+  --apple-text-dark-secondary: #a1a1a6;
+  --apple-border-dark: rgba(255, 255, 255, 0.12);
+
+  /* 单一主强调色 */
+  --apple-blue: #0071e3;
+  --apple-blue-hover: #0077ed;
+  --apple-blue-link-dark: #2997ff;
+
+  /* 渐变字效 */
+  --apple-grad-ai: linear-gradient(90deg, #0071e3 0%, #7c5cff 52%, #ff5e7e 100%);
+  --apple-grad-pro: linear-gradient(180deg, #ffffff 0%, #98989d 100%);
+
+  /* 圆角与阴影 */
+  --apple-radius-card: 24px;
+  --apple-radius-input: 14px;
+  --apple-radius-pill: 980px;
+  --apple-shadow-soft: 0 4px 24px rgba(0, 0, 0, 0.04);
+  --apple-shadow-hover: 0 12px 36px rgba(0, 0, 0, 0.08);
+
+  /* 缓动曲线 */
+  --apple-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --apple-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background-color: var(--apple-bg-white);
+  color: var(--apple-text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.5;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+}
+
+/* 打印 / 导出 PDF 时隐藏导航和表单，只保留精美行程 */
+@media print {
+  .navbar,
+  .hero-section,
+  .no-print {
+    display: none !important;
+  }
+  .results-section {
+    padding-top: 0 !important;
+    background: #ffffff !important;
+  }
+}
