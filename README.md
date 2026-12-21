@@ -57,22 +57,33 @@ trip-planner/
 
 ## 🚀 快速开始
 
-### 1. 启动后端（FastAPI · 8000 端口）
+### 首次初始化（仅新电脑第一次运行需要）
+```bash
+# 后端：复制模板并填入真实 AMAP_KEY 与 DEEPSEEK_API_KEY
+cd backend
+cp .env.example .env
+pip install -r requirements.txt
+
+# 前端：安装依赖
+cd ../frontend
+npm install
+```
+
+### 日常启动（已配置好 `.env` 后，每次只需跑下面两步）
+
+**1. 启动后端（FastAPI · 8000 端口）**
 ```bash
 cd backend
-cp .env.example .env   # 填入高德 AMAP_KEY 与 DEEPSEEK_API_KEY
-pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 ```
-启动后可访问：`http://127.0.0.1:8000/docs`（Swagger 交互文档）与 `http://127.0.0.1:8000/health`（健康检查）。
+启动后可访问：[http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)（Swagger 交互文档）与 [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health)（健康检查）。
 
-### 2. 启动前端（Vue3 + TypeScript · 5173 端口）
+**2. 启动前端（Vue3 + TypeScript · 5173 端口）**
 ```bash
 cd frontend
-npm install
 npm run dev
 ```
-启动后浏览器打开：`http://localhost:5173`。
+启动后浏览器打开：[http://localhost:5173](http://localhost:5173)。
 
 ## 🎯 技术亮点
 
@@ -116,5 +127,6 @@ npm run dev
 - **产出**：`frontend/src/types/trip.ts`、`services/tripApi.ts`、`App.vue`、`style.css`
 - **要点**：TypeScript 类型与后端 Pydantic 模型 100% 对齐；Apple 极简毛玻璃顶栏 + 便当盒 Bento Grid 展板；`/health` 实时状态灯；支持纯前端切换天数、移除景点/餐食实时重算预算、高德定位直达与导出 PDF
 
-### 阶段 6 · 收尾 ⬜
-- **目标**：README 完善、部署上线、简历话术沉淀
+### 阶段 6 · 收尾与面试沉淀 ✅
+- **产出**：完善双阶段启动文档（首次初始化 / 日常启动防误覆盖 `.env`）、四层全链路复盘、简历 STAR 亮点与一面高频深挖话术沉淀
+- **AI 协作方式**：按「架构定契约 → 分阶段推进 → Swagger / 端到端实测排错 → 逐层原理复盘」模式与 AI 协作，确保全链路无黑盒代码
